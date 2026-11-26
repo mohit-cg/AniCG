@@ -1,0 +1,1844 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AniCG — Fall 2026 Anime Streaming</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@500;700;900&amp;family=Outfit:wght@400;500;600;700;800&amp;family=Space+Grotesk:wght@600;700&amp;display=swap">
+<style>
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:#08090F;color:#F4F5FA;font-family:'Outfit',system-ui,sans-serif;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+button{font-family:inherit}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid #FFD166;outline-offset:3px}
+
+.page-shell{
+  position:relative;
+  width:100%;
+  min-height:100vh;
+  background:
+    radial-gradient(ellipse 80% 50% at 50% -10%, rgba(255,77,141,.10), transparent 60%),
+    radial-gradient(ellipse 60% 40% at 90% 35%, rgba(0,229,255,.06), transparent 60%),
+    radial-gradient(rgba(255,255,255,.035) 1px, transparent 1px),
+    #08090F;
+  background-size:100% 100%, 100% 100%, 24px 24px, 100% 100%;
+  color:#F4F5FA;
+  font-size:15px;
+  line-height:1.5;
+}
+
+/* Japanese editorial micro-labels */
+.jp-tag{
+  font-family:'Noto Sans JP',sans-serif;
+  font-weight:700;
+  font-size:11px;
+  letter-spacing:.14em;
+  text-transform:uppercase;
+  color:rgba(244,245,250,.56);
+}
+.sec-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 20px}
+.sec-title-wrap{display:flex;flex-direction:column;gap:4px}
+.sec-title{
+  margin:0;
+  font-family:'Outfit',sans-serif;
+  font-weight:800;
+  font-size:clamp(24px,2.6vw,30px);
+  letter-spacing:-.02em;
+  line-height:1.15;
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+.sec-accent-bar{
+  display:inline-block;
+  width:5px;
+  height:24px;
+  border-radius:999px;
+  flex:none;
+}
+
+/* Navigation */
+.nav{
+  position:sticky;
+  top:0;
+  z-index:60;
+  background:rgba(8,9,15,.78);
+  backdrop-filter:saturate(1.6) blur(18px);
+  -webkit-backdrop-filter:saturate(1.6) blur(18px);
+  border-bottom:1px solid rgba(255,255,255,.08);
+}
+.nav-inner{
+  max-width:1280px;
+  margin:0 auto;
+  padding:12px 32px;
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:12px 28px;
+}
+.brand{
+  display:inline-flex;
+  align-items:center;
+  gap:10px;
+  text-decoration:none;
+  color:#F4F5FA;
+}
+.brand-crest{
+  display:grid;
+  place-items:center;
+  width:36px;
+  height:36px;
+  border-radius:11px;
+  background:rgba(255,255,255,.05);
+  border:1px solid rgba(255,255,255,.12);
+  transition:transform .35s cubic-bezier(.22,1,.36,1),border-color .25s ease,box-shadow .25s ease;
+}
+.brand:hover .brand-crest{
+  transform:rotate(-8deg) scale(1.08);
+  border-color:rgba(255,255,255,.3);
+}
+.brand-word{
+  font-family:'Space Grotesk',sans-serif;
+  font-weight:700;
+  font-size:22px;
+  letter-spacing:-.02em;
+  display:flex;
+  align-items:baseline;
+  gap:6px;
+}
+.brand-jp{
+  font-family:'Noto Sans JP',sans-serif;
+  font-size:10px;
+  font-weight:700;
+  letter-spacing:.1em;
+  opacity:.6;
+}
+.navlinks{display:flex;flex-wrap:wrap;gap:4px 24px;flex:1 1 300px}
+.navlink{
+  position:relative;
+  color:#A8AEC4;
+  text-decoration:none;
+  padding:8px 0;
+  font-weight:500;
+  font-size:15px;
+  transition:color .2s ease;
+}
+.navlink::after{
+  content:"";
+  position:absolute;
+  left:0;
+  right:0;
+  bottom:2px;
+  height:2.5px;
+  border-radius:999px;
+  background:linear-gradient(90deg, var(--ac, #FF4D8D), #00E5FF);
+  transform:scaleX(0);
+  transform-origin:left;
+  transition:transform .28s cubic-bezier(.22,1,.36,1);
+}
+.navlink:hover{color:#FFFFFF}
+.navlink:hover::after{transform:scaleX(1)}
+
+.search{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  background:rgba(22,25,38,.85);
+  border:1px solid rgba(255,255,255,.11);
+  border-radius:999px;
+  padding:0 12px 0 15px;
+  height:42px;
+  transition:border-color .2s ease,background .2s ease,box-shadow .25s ease;
+}
+.search:focus-within{
+  border-color:var(--ac, #FF4D8D);
+  background:#171A29;
+  box-shadow:0 0 0 4px rgba(255,77,141,.14), 0 8px 24px -10px rgba(0,0,0,.6);
+}
+.search-clear{
+  border:0;
+  background:rgba(255,255,255,.1);
+  color:#E3E6F2;
+  width:22px;
+  height:22px;
+  border-radius:999px;
+  display:grid;
+  place-items:center;
+  cursor:pointer;
+  font-size:13px;
+  line-height:1;
+  transition:background .15s ease,transform .15s ease;
+}
+.search-clear:hover{background:rgba(255,255,255,.22);transform:scale(1.08)}
+
+/* Buttons */
+.btn{
+  transition:transform .22s cubic-bezier(.22,1,.36,1),box-shadow .25s ease,background .2s ease,border-color .2s ease;
+  cursor:pointer;
+}
+.btn:hover{transform:translateY(-2px)}
+.btn:active{transform:translateY(0) scale(.97)}
+.btn-primary{
+  position:relative;
+  overflow:hidden;
+}
+.btn-primary::after{
+  content:"";
+  position:absolute;
+  top:-40%;
+  left:-60%;
+  width:45%;
+  height:180%;
+  background:linear-gradient(90deg, transparent, rgba(255,255,255,.45), transparent);
+  transform:skewX(-24deg);
+  transition:left .6s cubic-bezier(.22,1,.36,1);
+  pointer-events:none;
+}
+.btn-primary:hover::after{left:125%}
+.btn-ghost:hover{background:rgba(255,255,255,.09)!important;border-color:rgba(255,255,255,.35)!important}
+.btn .arr{transition:transform .22s cubic-bezier(.22,1,.36,1)}
+.btn:hover .arr{transform:translateX(4px)}
+
+.arrow{
+  width:40px;
+  height:40px;
+  border-radius:999px;
+  border:1px solid rgba(255,255,255,.12);
+  background:rgba(19,22,33,.9);
+  color:#F4F5FA;
+  display:grid;
+  place-items:center;
+  cursor:pointer;
+  transition:background .2s ease,border-color .2s ease,transform .2s cubic-bezier(.22,1,.36,1),box-shadow .2s ease;
+}
+.arrow:hover{background:#1F2336;border-color:var(--ac, #FF4D8D);transform:scale(1.06);box-shadow:0 0 18px -6px var(--ac, #FF4D8D)}
+.arrow:active{transform:scale(.94)}
+
+/* Hero stage & anime kinetic FX */
+.hero{
+  position:relative;
+  overflow:hidden;
+  border-bottom:1px solid rgba(255,255,255,.07);
+}
+.hero-speedlines{
+  position:absolute;
+  inset:-20%;
+  pointer-events:none;
+  opacity:.18;
+  background:repeating-linear-gradient(
+    -24deg,
+    transparent 0 28px,
+    rgba(255,255,255,.05) 28px 29px,
+    transparent 29px 64px,
+    rgba(255,255,255,.03) 64px 66px
+  );
+  animation:speedDrift 24s linear infinite;
+}
+@keyframes speedDrift{
+  from{transform:translate3d(0,0,0)}
+  to{transform:translate3d(-120px,54px,0)}
+}
+
+/* Floating sakura & energy sparks */
+.sparks{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.spark{
+  position:absolute;
+  border-radius:999px;
+  opacity:0;
+  animation:sparkFloat var(--dur, 9s) ease-in-out var(--del, 0s) infinite;
+}
+.petal{
+  position:absolute;
+  width:12px;
+  height:7px;
+  border-radius:10px 2px 10px 2px;
+  background:linear-gradient(135deg, #FF9EC4, #FF4D8D);
+  box-shadow:0 0 10px rgba(255,77,141,.45);
+  opacity:0;
+  animation:petalFall var(--dur, 12s) linear var(--del, 0s) infinite;
+}
+@keyframes sparkFloat{
+  0%{opacity:0;transform:translate3d(0,24px,0) scale(.6)}
+  25%{opacity:.85}
+  75%{opacity:.7}
+  100%{opacity:0;transform:translate3d(32px,-110px,0) scale(1.15)}
+}
+@keyframes petalFall{
+  0%{opacity:0;transform:translate3d(0,-30px,0) rotate(0deg)}
+  15%{opacity:.8}
+  80%{opacity:.65}
+  100%{opacity:0;transform:translate3d(-90px,460px,0) rotate(260deg)}
+}
+
+/* Hero emblem + magic/HUD ring + anime key visual */
+.hero-bg-img{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  object-position:center 22%;
+  opacity:.32;
+  filter:saturate(1.2) contrast(1.06);
+  pointer-events:none;
+  -webkit-mask-image:linear-gradient(90deg, rgba(0,0,0,.18) 0%, rgba(0,0,0,.88) 60%, rgba(0,0,0,.45) 100%);
+  mask-image:linear-gradient(90deg, rgba(0,0,0,.18) 0%, rgba(0,0,0,.88) 60%, rgba(0,0,0,.45) 100%);
+}
+.hero-visual{
+  position:absolute;
+  right:5%;
+  top:47%;
+  width:min(40vw,460px);
+  height:min(40vw,460px);
+  transform:translateY(-50%);
+  pointer-events:none;
+  display:grid;
+  place-items:center;
+}
+.hud-ring-outer{
+  position:absolute;
+  inset:0;
+  color:rgba(255,255,255,.22);
+  animation:spinSlow 42s linear infinite;
+}
+.hud-ring-inner{
+  position:absolute;
+  inset:10%;
+  color:rgba(255,255,255,.28);
+  animation:spinRev 26s linear infinite;
+}
+.hero-poster-frame{
+  position:relative;
+  width:52%;
+  aspect-ratio:2 / 3;
+  border-radius:18px;
+  overflow:hidden;
+  border:1.5px solid rgba(255,255,255,.32);
+  box-shadow:0 28px 60px -14px rgba(0,0,0,.92), 0 0 38px -10px var(--ac, #FF4D8D);
+  animation:heroFloat 6s ease-in-out infinite;
+  background:#11131E;
+}
+.hero-poster-img{
+  position:relative;
+  z-index:1;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  object-position:center 18%;
+  display:block;
+}
+.motif{
+  position:absolute;
+  inset:0;
+  margin:auto;
+  width:54%;
+  height:54%;
+  color:rgba(255,255,255,.86);
+  filter:drop-shadow(0 0 28px rgba(255,255,255,.22));
+}
+@keyframes spinSlow{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+@keyframes spinRev{from{transform:rotate(360deg)}to{transform:rotate(0deg)}}
+@keyframes heroFloat{
+  0%,100%{transform:translateY(0) rotate(-2deg) scale(1)}
+  50%{transform:translateY(-12px) rotate(1.5deg) scale(1.03)}
+}
+
+/* Hero text kinetic swap */
+@keyframes swapA{
+  0%{opacity:0;transform:translateY(22px) scale(.985)}
+  100%{opacity:1;transform:none}
+}
+@keyframes swapB{
+  0%{opacity:0;transform:translateY(22px) scale(.985)}
+  100%{opacity:1;transform:none}
+}
+.swap-a{animation:swapA .6s cubic-bezier(.22,1,.36,1) both}
+.swap-b{animation:swapB .6s cubic-bezier(.22,1,.36,1) both}
+
+/* Hero spotlight selector tiles */
+.hero .tile{
+  transition:transform .24s cubic-bezier(.22,1,.36,1),background .2s ease,border-color .2s ease,box-shadow .25s ease;
+}
+.hero .tile:hover{
+  transform:translateY(-4px);
+  background:rgba(26,30,48,.92)!important;
+  box-shadow:0 14px 28px -12px rgba(0,0,0,.7);
+}
+.bar{position:absolute;left:0;bottom:0;height:3px;width:0;border-radius:0 3px 0 0}
+.bar-a{animation:fillA 7s linear forwards}
+.bar-b{animation:fillB 7s linear forwards}
+.hero:hover .bar{animation-play-state:paused}
+@keyframes fillA{from{width:0}to{width:100%}}
+@keyframes fillB{from{width:0}to{width:100%}}
+
+/* Anime Collector Cards */
+.card{
+  position:relative;
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+  min-width:0;
+}
+.card-hit{
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+  background:transparent;
+  border:0;
+  padding:0;
+  margin:0;
+  text-align:left;
+  color:inherit;
+  cursor:pointer;
+  width:100%;
+}
+.card .poster{
+  position:relative;
+  width:100%;
+  overflow:hidden;
+  border:1px solid rgba(255,255,255,.14);
+  box-shadow:0 10px 26px -14px rgba(0,0,0,.8);
+  transition:transform .34s cubic-bezier(.22,1,.36,1),box-shadow .34s ease,border-color .25s ease;
+}
+.card:hover .poster{
+  transform:translateY(-7px) scale(1.015);
+  border-color:rgba(255,255,255,.42);
+  box-shadow:0 24px 44px -14px rgba(0,0,0,.85), 0 0 28px -10px var(--ac, #FF4D8D);
+}
+.poster-img{
+  position:absolute;
+  inset:0;
+  z-index:1;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  object-position:center 20%;
+  display:block;
+  transition:transform .52s cubic-bezier(.22,1,.36,1);
+}
+.card:hover .poster-img{
+  transform:scale(1.08);
+}
+/* Anime poster halftone + bottom vignette over cover art */
+.poster-fx{
+  position:absolute;
+  inset:0;
+  z-index:2;
+  pointer-events:none;
+  background:
+    radial-gradient(rgba(255,255,255,.06) 1px, transparent 1px),
+    linear-gradient(to top, rgba(8,9,15,.88) 0%, rgba(8,9,15,.22) 38%, rgba(8,9,15,.15) 75%, rgba(8,9,15,.4) 100%);
+  background-size:12px 12px, 100% 100%;
+}
+.poster-ring{
+  position:absolute;
+  inset:0;
+  z-index:0;
+  margin:auto;
+  width:78%;
+  height:78%;
+  border-radius:999px;
+  border:1px dashed rgba(255,255,255,.22);
+  pointer-events:none;
+  opacity:.55;
+}
+.poster-motif{
+  position:absolute;
+  inset:0;
+  z-index:0;
+  width:100%;
+  height:100%;
+  color:rgba(255,255,255,.88);
+}
+/* Holographic card foil sweep */
+.card .poster::after{
+  content:"";
+  position:absolute;
+  inset:-20% -80%;
+  z-index:3;
+  background:linear-gradient(110deg, transparent 35%, rgba(255,255,255,.26) 48%, rgba(0,229,255,.18) 52%, transparent 64%);
+  transform:translateX(-65%);
+  transition:transform .7s cubic-bezier(.22,1,.36,1);
+  pointer-events:none;
+}
+.card:hover .poster::after{
+  transform:translateX(65%);
+}
+
+.card .play{
+  position:absolute;
+  left:50%;
+  top:50%;
+  z-index:4;
+  width:48px;
+  height:48px;
+  border-radius:999px;
+  background:rgba(8,9,15,.8);
+  border:1.5px solid rgba(255,255,255,.45);
+  backdrop-filter:blur(8px);
+  -webkit-backdrop-filter:blur(8px);
+  display:grid;
+  place-items:center;
+  opacity:0;
+  transform:translate(-50%,-40%) scale(.82);
+  transition:opacity .25s ease,transform .28s cubic-bezier(.22,1,.36,1),box-shadow .25s ease;
+  pointer-events:none;
+}
+.card:hover .play,.card-hit:focus-visible .play{
+  opacity:1;
+  transform:translate(-50%,-50%) scale(1);
+  box-shadow:0 0 24px -4px var(--ac, #FF4D8D);
+}
+
+.card-fav{
+  position:absolute;
+  top:8px;
+  right:8px;
+  z-index:4;
+  width:32px;
+  height:32px;
+  border-radius:9px;
+  border:1px solid rgba(255,255,255,.22);
+  background:rgba(8,9,15,.76);
+  backdrop-filter:blur(8px);
+  -webkit-backdrop-filter:blur(8px);
+  color:#F4F5FA;
+  display:grid;
+  place-items:center;
+  cursor:pointer;
+  font-size:16px;
+  font-weight:700;
+  line-height:1;
+  opacity:.85;
+  transition:transform .2s cubic-bezier(.22,1,.36,1),background .2s ease,border-color .2s ease,opacity .2s ease;
+}
+.card-fav:hover{transform:scale(1.12);opacity:1;border-color:#fff}
+.card-fav-on{opacity:1;box-shadow:0 4px 14px -4px var(--ac, #FF4D8D)}
+
+.card .ttl{
+  font-weight:600;
+  font-size:15px;
+  line-height:1.32;
+  color:#F4F5FA;
+  transition:color .2s ease;
+}
+.card:hover .ttl{color:#FFFFFF}
+
+/* Horizontal Rails */
+.rail{
+  scrollbar-width:thin;
+  scrollbar-color:#2f354d transparent;
+  scroll-snap-type:x proximity;
+  -webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 48px),transparent);
+  mask-image:linear-gradient(90deg,#000 calc(100% - 48px),transparent);
+}
+.rail>*{scroll-snap-align:start}
+
+/* Schedule Rows */
+.sched-box{
+  display:flex;
+  flex-direction:column;
+  border:1px solid rgba(255,255,255,.09);
+  border-radius:20px;
+  overflow:hidden;
+  background:linear-gradient(180deg, rgba(19,22,34,.92), rgba(13,15,24,.96));
+  box-shadow:0 18px 40px -24px rgba(0,0,0,.85);
+}
+.row{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:12px 18px;
+  padding:15px 22px;
+  border-bottom:1px solid rgba(255,255,255,.07);
+  transition:background .2s ease, transform .2s ease;
+}
+.row:last-child{border-bottom:0}
+.row:hover{background:rgba(255,255,255,.045)}
+.row-hit{
+  flex:1 1 320px;
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:12px 18px;
+  background:transparent;
+  border:0;
+  padding:0;
+  margin:0;
+  color:inherit;
+  text-align:left;
+  cursor:pointer;
+}
+.row .chev{opacity:.45;transition:transform .22s cubic-bezier(.22,1,.36,1),opacity .2s ease}
+.row:hover .chev{opacity:1;transform:translateX(5px)}
+
+.chip{
+  transition:background .2s ease,color .2s ease,border-color .2s ease,transform .18s cubic-bezier(.22,1,.36,1),box-shadow .22s ease;
+  cursor:pointer;
+}
+.chip:hover{border-color:rgba(255,255,255,.4)!important;transform:translateY(-1px)}
+.chip:active{transform:scale(.96)}
+
+/* Catalog staggered pop */
+@keyframes popA{from{opacity:0;transform:translateY(18px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes popB{from{opacity:0;transform:translateY(18px) scale(.96)}to{opacity:1;transform:none}}
+.pop-a{animation:popA .48s cubic-bezier(.22,1,.36,1) both}
+.pop-b{animation:popB .48s cubic-bezier(.22,1,.36,1) both}
+
+/* Schedule row entrance */
+@keyframes rowSlideA{from{opacity:0;transform:translateX(-14px)}to{opacity:1;transform:none}}
+@keyframes rowSlideB{from{opacity:0;transform:translateX(-14px)}to{opacity:1;transform:none}}
+.row-a{animation:rowSlideA .42s cubic-bezier(.22,1,.36,1) both}
+.row-b{animation:rowSlideB .42s cubic-bezier(.22,1,.36,1) both}
+
+/* Today pulse */
+@keyframes pulseDot{
+  0%,100%{transform:scale(1);opacity:1}
+  50%{transform:scale(1.45);opacity:.6}
+}
+.pulse-dot{animation:pulseDot 1.8s ease-in-out infinite}
+
+/* Equalizer bars for interactive preview player */
+@keyframes eq1{0%,100%{height:24%}50%{height:92%}}
+@keyframes eq2{0%,100%{height:75%}50%{height:28%}}
+@keyframes eq3{0%,100%{height:40%}50%{height:100%}}
+.eq-bar{width:4px;border-radius:4px;background:currentColor}
+.eq-1{animation:eq1 .7s ease-in-out infinite}
+.eq-2{animation:eq2 .55s ease-in-out infinite}
+.eq-3{animation:eq3 .85s ease-in-out infinite}
+
+/* Modal & Toast */
+@keyframes modalIn{
+  from{opacity:0;transform:translateY(20px) scale(.96)}
+  to{opacity:1;transform:none}
+}
+.modal-backdrop{
+  position:fixed;
+  inset:0;
+  z-index:100;
+  background:rgba(5,6,11,.78);
+  backdrop-filter:blur(12px);
+  -webkit-backdrop-filter:blur(12px);
+  display:grid;
+  place-items:center;
+  padding:20px;
+}
+.modal-card{
+  width:min(820px, 100%);
+  max-height:90vh;
+  overflow-y:auto;
+  border-radius:24px;
+  border:1px solid rgba(255,255,255,.14);
+  background:#11131E;
+  box-shadow:0 32px 80px -16px rgba(0,0,0,.9);
+  animation:modalIn .32s cubic-bezier(.22,1,.36,1) both;
+}
+@keyframes toastIn{
+  from{opacity:0;transform:translateY(16px) scale(.95)}
+  to{opacity:1;transform:none}
+}
+.toast{
+  position:fixed;
+  right:24px;
+  bottom:24px;
+  z-index:120;
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:12px 18px;
+  border-radius:14px;
+  background:rgba(18,21,34,.95);
+  border:1px solid rgba(255,255,255,.16);
+  backdrop-filter:blur(12px);
+  box-shadow:0 18px 40px -10px rgba(0,0,0,.85);
+  font-weight:600;
+  font-size:14px;
+  animation:toastIn .28s cubic-bezier(.22,1,.36,1) both;
+}
+
+/* Scroll reveal */
+@keyframes reveal{from{opacity:.35;transform:translateY(26px)}to{opacity:1;transform:none}}
+@supports (animation-timeline: view()){
+  .reveal{animation:reveal linear both;animation-timeline:view();animation-range:entry 0% entry 36%}
+}
+
+@media (max-width:760px){
+  .nav-inner{padding:12px 18px;gap:10px 16px}
+  .hero-visual{opacity:.38;right:-10%;width:72vw;height:72vw}
+  .main-wrap{padding:0 18px!important}
+}
+
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+</style>
+</helmet>
+
+<div id="top" class="page-shell" style="--ac:{{accent}}">
+
+  <!-- ANIME & HUD SVG SYMBOLS -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <defs>
+      <symbol id="hud-outer" viewBox="0 0 200 200">
+        <circle cx="100" cy="100" r="94" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="10 6 2 6"></circle>
+        <circle cx="100" cy="100" r="82" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="40 16"></circle>
+        <path d="M100 2v12M100 186v12M2 100h12M186 100h12M31 31l8 8M161 161l8 8M169 31l-8 8M39 161l-8 8" stroke="currentColor" stroke-width="1.6"></path>
+      </symbol>
+      <symbol id="hud-inner" viewBox="0 0 200 200">
+        <polygon points="100,14 174,57 174,143 100,186 26,143 26,57" fill="none" stroke="currentColor" stroke-width="1.2" stroke-dasharray="14 8"></polygon>
+        <circle cx="100" cy="100" r="64" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="3 6"></circle>
+      </symbol>
+      <symbol id="m-teapot" viewBox="0 0 64 64"><g fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 28h30v10a15 15 0 0 1-30 0z"></path><path d="M46 31h4a5 5 0 0 1 0 10h-4"></path><path d="M16 32c-5-1-8-4-8-8"></path><path d="M24 28c0-5 4-8 8-8s8 3 8 8"></path><path d="M28 12c0 3 3 3 3 6M36 10c0 3 3 3 3 6"></path></g></symbol>
+      <symbol id="m-clover" viewBox="0 0 64 64"><g fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="22" r="10"></circle><circle cx="40" cy="22" r="10"></circle><circle cx="24" cy="38" r="10"></circle><circle cx="40" cy="38" r="10"></circle><path d="M34 46c2 6 6 10 12 12"></path></g></symbol>
+      <symbol id="m-sword" viewBox="0 0 64 64"><g fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M32 4l6 10v26H26V14z"></path><path d="M18 40h28M32 40v14"></path><circle cx="32" cy="58" r="2.5"></circle></g></symbol>
+      <symbol id="m-football" viewBox="0 0 64 64"><g fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="32" cy="32" r="24"></circle><path d="M32 20l10 7-4 12H26l-4-12z"></path><path d="M32 20V8M42 27l12-4M38 39l8 10M26 39l-8 10M22 27L10 23"></path></g></symbol>
+      <symbol id="m-baseball" viewBox="0 0 64 64"><g fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="32" cy="32" r="24"></circle><path d="M16 14c6 8 6 28 0 36M48 14c-6 8-6 28 0 36"></path><path d="M20 22h4M21 32h4M20 42h4M40 22h4M39 32h4M40 42h4"></path></g></symbol>
+      <symbol id="m-racket" viewBox="0 0 64 64"><g fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="26" cy="26" rx="16" ry="20" transform="rotate(-35 26 26)"></ellipse><path d="M38 42l16 16" stroke-width="6"></path><circle cx="50" cy="14" r="6"></circle></g></symbol>
+      <symbol id="m-starship" viewBox="0 0 64 64"><g fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M32 6c8 8 10 22 8 36H24C22 28 24 14 32 6z"></path><circle cx="32" cy="24" r="5"></circle><path d="M24 36L12 48l12-2M40 36l12 12-12-2"></path><path d="M28 46v8M36 46v8"></path></g></symbol>
+      <symbol id="m-cog" viewBox="0 0 64 64"><g fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="32" cy="32" r="9"></circle><circle cx="32" cy="32" r="18"></circle><path d="M32 6v8M32 50v8M6 32h8M50 32h8M13 13l6 6M45 45l6 6M13 51l6-6M45 19l6-6"></path></g></symbol>
+      <symbol id="m-key" viewBox="0 0 64 64"><g fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="20" cy="22" r="12"></circle><path d="M29 31l26 26M44 46l6-6M51 53l5-5"></path></g></symbol>
+      <symbol id="m-flask" viewBox="0 0 64 64"><g fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M26 6h12M28 6v16L12 52a5 5 0 0 0 4 8h32a5 5 0 0 0 4-8L36 22V6"></path><path d="M20 42h24"></path><path d="M32 30l-3 3 3 3 3-3z"></path></g></symbol>
+      <symbol id="m-hat" viewBox="0 0 64 64"><g fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 50h52"></path><path d="M16 50c2-14 8-28 18-44 4 14 10 28 14 44"></path><path d="M20 40h26"></path></g></symbol>
+      <symbol id="m-snow" viewBox="0 0 64 64"><g fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M32 6v52M9.5 19l45 26M9.5 45l45-26"></path><path d="M26 10l6 6 6-6M26 54l6-6 6 6"></path></g></symbol>
+      <symbol id="m-magnifier" viewBox="0 0 64 64"><g fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="27" cy="27" r="17"></circle><path d="M40 40l18 18" stroke-width="6"></path></g></symbol>
+      <symbol id="m-mask" viewBox="0 0 64 64"><g fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 20c8-6 36-6 44 0 0 20-8 36-22 36S10 40 10 20z"></path><path d="M18 28c3-2 8-2 10 2-3 3-8 3-10-2zM46 28c-3-2-8-2-10 2 3 3 8 3 10-2z"></path><path d="M26 44c4 3 8 3 12 0"></path></g></symbol>
+      <symbol id="m-firefly" viewBox="0 0 64 64"><g fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="32" cy="40" r="9"></circle><circle cx="32" cy="40" r="16" opacity=".45"></circle><path d="M26 30c-4-8-12-10-16-6 4 2 8 5 12 10M38 30c4-8 12-10 16-6-4 2-8 5-12 10"></path><path d="M30 22l-3-8M34 22l3-8"></path></g></symbol>
+      <symbol id="m-bottle" viewBox="0 0 64 64"><g fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M26 6h12v8c0 4 6 6 6 14v26a5 5 0 0 1-5 5H25a5 5 0 0 1-5-5V28c0-8 6-10 6-14z"></path><circle cx="32" cy="30" r="3"></circle><path d="M26 44h12"></path></g></symbol>
+      <symbol id="m-paw" viewBox="0 0 64 64"><g fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="32" cy="42" rx="13" ry="11"></ellipse><circle cx="13" cy="28" r="5"></circle><circle cx="25" cy="15" r="5"></circle><circle cx="39" cy="15" r="5"></circle><circle cx="51" cy="28" r="5"></circle></g></symbol>
+      <symbol id="m-castle" viewBox="0 0 64 64"><g fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 56V22h8v6h8v-6h12v6h8v-6h8v34z"></path><path d="M26 56V44a6 6 0 0 1 12 0v12"></path></g></symbol>
+      <symbol id="m-skull" viewBox="0 0 64 64"><g fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 30c0-14 9-22 20-22s20 8 20 22c0 6-3 9-6 11v9H18v-9c-3-2-6-5-6-11z"></path><circle cx="24" cy="30" r="5"></circle><circle cx="40" cy="30" r="5"></circle><path d="M32 38v4M26 50v-5M32 50v-5M38 50v-5"></path></g></symbol>
+      <symbol id="m-scroll" viewBox="0 0 64 64"><g fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 10h32v38a8 8 0 0 1-8 8H22"></path><path d="M18 10a8 8 0 0 0-8 8v4h12"></path><path d="M22 56a8 8 0 0 1-8-8V22M26 22h16M26 32h16M26 42h10"></path></g></symbol>
+      <symbol id="m-hourglass" viewBox="0 0 64 64"><g fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 8h32M16 56h32"></path><path d="M18 8c0 14 14 16 14 24S18 42 18 56M46 8c0 14-14 16-14 24s14 10 14 24"></path></g></symbol>
+      <symbol id="m-star" viewBox="0 0 64 64"><g fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M32 6l7 16 17 2-13 12 4 17-15-9-15 9 4-17L8 24l17-2z"></path></g></symbol>
+      <symbol id="m-compass" viewBox="0 0 64 64"><g fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="32" cy="32" r="24"></circle><path d="M42 22l-6 14-14 6 6-14z"></path></g></symbol>
+      <symbol id="m-crown" viewBox="0 0 64 64"><g fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 46L12 18l14 14 6-18 6 18 14-14 4 28z"></path><path d="M8 55h48"></path></g></symbol>
+      <symbol id="m-eye" viewBox="0 0 64 64"><g fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 32c8-14 20-20 28-20s20 6 28 20c-8 14-20 20-28 20S12 46 4 32z"></path><circle cx="32" cy="32" r="9"></circle><circle cx="32" cy="32" r="3"></circle></g></symbol>
+      <symbol id="m-chart" viewBox="0 0 64 64"><g fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 8v48h46"></path><rect x="18" y="28" width="7" height="14"></rect><rect x="29" y="16" width="7" height="18"></rect><rect x="40" y="24" width="7" height="22"></rect><path d="M21.5 22v6M21.5 42v5M32.5 10v6M32.5 34v6M43.5 18v6M43.5 46v5"></path></g></symbol>
+      <symbol id="m-heart" viewBox="0 0 64 64"><g fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M32 54C12 40 8 28 8 20a12 12 0 0 1 24-4 12 12 0 0 1 24 4c0 8-4 20-24 34z"></path></g></symbol>
+      <symbol id="m-rose" viewBox="0 0 64 64"><g fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="32" cy="22" r="13"></circle><path d="M23 20c4-4 14-4 18 0M25 27c4 3 10 3 14 0"></path><path d="M32 35v24M32 47c-6 0-10-4-10-8M32 51c6 0 10-4 10-8"></path></g></symbol>
+      <symbol id="m-moon" viewBox="0 0 64 64"><g fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M42 8a24 24 0 1 0 14 38A20 20 0 0 1 42 8z"></path><path d="M48 18v6M45 21h6"></path></g></symbol>
+      <symbol id="m-bolt" viewBox="0 0 64 64"><g fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M36 4L12 36h16l-4 24 28-34H34z"></path></g></symbol>
+      <symbol id="m-wand" viewBox="0 0 64 64"><g fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 54L42 22" stroke-width="5"></path><path d="M50 6v12M44 12h12M56 30v6M53 33h6M22 8v6M19 11h6"></path></g></symbol>
+      <symbol id="m-dagger" viewBox="0 0 64 64"><g fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M50 6l8 8-26 26-12-12z"></path><path d="M22 36l-8 8M20 28l16 16M12 52l-6 6"></path></g></symbol>
+    </defs>
+  </svg>
+
+  <!-- NAV -->
+  <header class="nav">
+    <div class="nav-inner">
+      <a href="#top" class="brand">
+        <span class="brand-crest">
+          <svg width="24" height="24" viewBox="0 0 32 32" aria-hidden="true">
+            <path d="M4 5l8 6h8l8-6-2 12c0 6-5 11-10 11S6 23 6 17z" fill="{{accent}}"></path>
+            <path d="M12 17l4 4 4-4" stroke="#08090F" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"></path>
+          </svg>
+        </span>
+        <span class="brand-word">AniCG<span class="brand-jp">アニメ</span></span>
+      </a>
+
+      <nav aria-label="Main" class="navlinks">
+        <a class="navlink" href="#top">Spotlight</a>
+        <a class="navlink" href="#simulcast">Simulcast</a>
+        <a class="navlink" href="#schedule">Schedule</a>
+        <a class="navlink" href="#genres">Catalog</a>
+        <a class="navlink" href="#plans">AniPass</a>
+      </nav>
+
+      <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px">
+        <label class="search" for="q">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#A8AEC4" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
+          <input id="q" type="search" value="{{q}}" onChange="{{onSearch}}" placeholder="Search anime or genre..." autocomplete="off" style="background:transparent;border:0;color:#F4F5FA;font:inherit;font-size:14px;width:176px;min-width:0;outline:none">
+          <sc-if value="{{hasQuery}}" hint-placeholder-val="{{ false }}">
+            <button type="button" class="search-clear" aria-label="Clear search" onClick="{{clearSearch}}">×</button>
+          </sc-if>
+        </label>
+
+        <button type="button" class="btn btn-ghost" onClick="{{filterMyList}}" style="display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 16px;border-radius:999px;border:1px solid {{listBtnLine}};background:{{listBtnBg}};color:{{listBtnFg}};font-weight:600;font-size:14px">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="{{listHeartFill}}" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path></svg>
+          <span>My List</span>
+          <span style="min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:{{accent}};color:#08090F;font-size:12px;font-weight:700;display:grid;place-items:center">{{listCount}}</span>
+        </button>
+
+        <a class="btn btn-primary" href="#plans" style="display:inline-flex;align-items:center;height:42px;padding:0 18px;border-radius:999px;background:{{accent}};color:#08090F;font-weight:700;font-size:14px;text-decoration:none;box-shadow:0 8px 22px -10px {{accent}}">Go Pro</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- HERO SPOTLIGHT -->
+  <section class="hero" aria-label="Spotlight" onMouseEnter="{{heroEnter}}" onMouseLeave="{{heroLeave}}" style="background:{{hero.bg}}">
+    <img class="hero-bg-img {{hero.anim}}" src="{{hero.banner}}" alt="" referrerpolicy="no-referrer" onError="{{hideImg}}">
+    <div class="hero-speedlines" aria-hidden="true"></div>
+    <div class="sparks" aria-hidden="true">
+      <span class="petal" style="left:14%;top:0;--dur:11s;--del:0s"></span>
+      <span class="petal" style="left:42%;top:0;--dur:13s;--del:2.4s"></span>
+      <span class="petal" style="left:72%;top:0;--dur:10s;--del:1.2s"></span>
+      <span class="petal" style="left:88%;top:0;--dur:14s;--del:4s"></span>
+      <span class="spark" style="left:24%;bottom:18%;width:5px;height:5px;background:#00E5FF;--dur:7s;--del:.5s"></span>
+      <span class="spark" style="left:58%;bottom:24%;width:6px;height:6px;background:{{accent}};--dur:8s;--del:1.8s"></span>
+      <span class="spark" style="left:79%;bottom:14%;width:4px;height:4px;background:#FFD166;--dur:6.5s;--del:3s"></span>
+      <span class="spark" style="left:36%;bottom:12%;width:5px;height:5px;background:#fff;--dur:9s;--del:2.2s"></span>
+    </div>
+
+    <div class="hero-visual {{hero.anim}}" aria-hidden="true">
+      <svg class="hud-ring-outer" viewBox="0 0 200 200"><use href="#hud-outer" x="0" y="0" width="200" height="200"></use></svg>
+      <svg class="hud-ring-inner" viewBox="0 0 200 200"><use href="#hud-inner" x="0" y="0" width="200" height="200"></use></svg>
+      <div class="hero-poster-frame">
+        <svg class="motif" viewBox="0 0 100 100"><use href="#m-{{hero.m}}" x="0" y="0" width="100" height="100"></use></svg>
+        <img class="hero-poster-img" src="{{hero.img}}" alt="" referrerpolicy="no-referrer" onError="{{hideImg}}">
+      </div>
+    </div>
+
+    <div style="position:relative;max-width:1280px;margin:0 auto;padding:72px 32px 34px;min-height:560px;display:flex;flex-direction:column;justify-content:space-between;gap:48px">
+      <div class="{{hero.anim}}" style="max-width:620px;display:flex;flex-direction:column;gap:18px">
+        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px">
+          <span style="background:{{accent}};color:#08090F;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:12px;letter-spacing:.08em;text-transform:uppercase;padding:5px 11px;border-radius:7px;box-shadow:0 6px 18px -6px {{accent}}">{{hero.tag}}</span>
+          <span style="background:rgba(12,14,22,.72);border:1px solid rgba(255,255,255,.18);font-size:12px;font-weight:600;padding:4px 11px;border-radius:7px;color:#F4F5FA">{{hero.genre}}</span>
+          <span style="background:rgba(12,14,22,.72);border:1px solid rgba(255,209,102,.35);font-size:12px;font-weight:600;padding:4px 11px;border-radius:7px;color:#FFD166">{{hero.when}}</span>
+          <span class="jp-tag" style="margin-left:4px;color:rgba(255,255,255,.72)">{{hero.jp}}</span>
+        </div>
+
+        <h1 style="margin:0;font-family:'Outfit',sans-serif;font-weight:800;font-size:clamp(36px,5.1vw,62px);line-height:1.03;letter-spacing:-.025em;text-wrap:balance;text-shadow:0 8px 30px rgba(0,0,0,.45)">{{hero.title}}</h1>
+
+        <p style="margin:0;color:#D8DCEB;font-size:17px;line-height:1.62;max-width:54ch">{{hero.synopsis}}</p>
+
+        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:14px;color:#A8AEC4;font-size:14px;font-weight:500">
+          <span>{{hero.meta}}</span>
+          <span aria-hidden="true" style="opacity:.4">•</span>
+          <span style="color:#00E5FF;font-weight:600">HD Simulcast · Sub &amp; Dub</span>
+        </div>
+
+        <div style="display:flex;flex-wrap:wrap;gap:12px;padding-top:6px">
+          <button type="button" class="btn btn-primary" onClick="{{hero.watch}}" style="display:inline-flex;align-items:center;gap:10px;height:52px;padding:0 26px;border-radius:14px;border:0;background:{{accent}};color:#08090F;font-weight:700;font-size:15px;box-shadow:0 14px 32px -10px {{accent}}">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="#08090F" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"></path></svg>
+            Start watching
+          </button>
+          <button type="button" class="btn btn-ghost" onClick="{{hero.toggleList}}" style="display:inline-flex;align-items:center;gap:9px;height:52px;padding:0 22px;border-radius:14px;border:1px solid {{hero.listLine}};background:rgba(12,14,22,.66);backdrop-filter:blur(8px);color:#F4F5FA;font-weight:600;font-size:15px">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{hero.listIcon}}"></path></svg>
+            {{hero.listLabel}}
+          </button>
+        </div>
+      </div>
+
+      <!-- Spotlight switcher -->
+      <div role="tablist" aria-label="Spotlight picks" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px">
+        <sc-for list="{{spots}}" as="s" hint-placeholder-count="4">
+          <button type="button" class="tile" role="tab" aria-selected="{{s.sel}}" onClick="{{s.pick}}" style="position:relative;overflow:hidden;display:flex;align-items:center;gap:12px;text-align:left;cursor:pointer;color:#F4F5FA;background:rgba(11,13,22,.78);backdrop-filter:blur(10px);border:1.5px solid {{s.border}};border-radius:14px;padding:9px 14px 11px 9px;min-height:64px">
+            <span style="position:relative;overflow:hidden;width:40px;height:50px;border-radius:8px;flex:none;background:{{s.art}};border:1px solid rgba(255,255,255,.16)">
+              <svg viewBox="0 0 100 100" aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%;color:rgba(255,255,255,.9)"><use href="#m-{{s.m}}" x="14" y="14" width="72" height="72"></use></svg>
+              <img src="{{s.img}}" alt="" loading="lazy" referrerpolicy="no-referrer" onError="{{hideImg}}" style="position:relative;z-index:1;width:100%;height:100%;object-fit:cover;object-position:center 20%;display:block">
+            </span>
+            <span style="display:flex;flex-direction:column;gap:2px;min-width:0">
+              <span style="font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:{{s.subColor}}">{{s.tag}}</span>
+              <span style="font-weight:600;font-size:13.5px;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{s.title}}</span>
+            </span>
+            <span class="bar {{s.bar}}" style="background:{{accent}}"></span>
+          </button>
+        </sc-for>
+      </div>
+    </div>
+  </section>
+
+  <main class="main-wrap" style="max-width:1280px;margin:0 auto;padding:0 32px;display:flex;flex-direction:column;gap:76px">
+
+    <!-- CONTINUE WATCHING -->
+    <section class="reveal" aria-labelledby="h-cont" style="padding-top:52px;display:flex;flex-direction:column;gap:20px">
+      <div class="sec-head">
+        <div class="sec-title-wrap">
+          <span class="jp-tag">視聴を続ける · RESUME QUEUE</span>
+          <h2 id="h-cont" class="sec-title"><span class="sec-accent-bar" style="background:{{accent}}"></span>Continue watching</h2>
+        </div>
+        <div style="display:flex;gap:8px">
+          <button type="button" class="arrow" aria-label="Scroll left" onClick="{{railPrev}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></button>
+          <button type="button" class="arrow" aria-label="Scroll right" onClick="{{railNext}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
+        </div>
+      </div>
+
+      <div class="rail" style="display:flex;gap:20px;overflow-x:auto;padding:8px 0 14px">
+        <sc-for list="{{resume}}" as="c" hint-placeholder-count="4">
+          <article class="card" style="flex:0 0 304px">
+            <button type="button" class="card-hit" onClick="{{c.open}}">
+              <div class="poster" style="aspect-ratio:16 / 9;border-radius:16px;background:{{c.art}}">
+                <div class="poster-ring" aria-hidden="true"></div>
+                <svg class="poster-motif" viewBox="0 0 100 100" aria-hidden="true"><use href="#m-{{c.m}}" x="24" y="20" width="52" height="52"></use></svg>
+                <img class="poster-img" src="{{c.img}}" alt="{{c.title}}" loading="lazy" referrerpolicy="no-referrer" onError="{{hideImg}}">
+                <div class="poster-fx" aria-hidden="true"></div>
+                <span class="play" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="#fff"><path d="M7 4.5v15l13-7.5z"></path></svg></span>
+                <span style="position:absolute;left:10px;top:10px;z-index:3;background:rgba(8,9,15,.84);border:1px solid rgba(255,255,255,.18);padding:3px 9px;border-radius:7px;font-size:11px;font-weight:700;letter-spacing:.04em;color:#F4F5FA">{{c.ep}}</span>
+                <span style="position:absolute;right:10px;bottom:14px;z-index:3;background:rgba(8,9,15,.88);padding:3px 9px;border-radius:7px;font-size:12px;font-weight:600;color:#FFD166">{{c.left}} left</span>
+                <div style="position:absolute;left:0;right:0;bottom:0;z-index:3;height:5px;background:rgba(255,255,255,.18)"><div style="height:5px;background:{{accent}};width:{{c.pct}}%;box-shadow:0 0 12px {{accent}}"></div></div>
+              </div>
+              <div class="ttl">{{c.title}}</div>
+              <div style="color:#A8AEC4;font-size:13px;margin-top:-6px">{{c.genre}} · {{c.pct}}% watched</div>
+            </button>
+          </article>
+        </sc-for>
+      </div>
+    </section>
+
+    <!-- AIRING THIS WEEK -->
+    <section id="simulcast" class="reveal" aria-labelledby="h-sim" style="display:flex;flex-direction:column;gap:20px;scroll-margin-top:84px">
+      <div class="sec-head">
+        <div class="sec-title-wrap">
+          <span class="jp-tag">今週の配信 · SIMULCAST DROPS</span>
+          <h2 id="h-sim" class="sec-title"><span class="sec-accent-bar" style="background:#00E5FF"></span>Airing this week</h2>
+        </div>
+        <div style="display:flex;align-items:center;gap:14px">
+          <a href="#schedule" style="color:#00E5FF;font-size:14px;font-weight:600;text-decoration:none">Full schedule →</a>
+          <div style="display:flex;gap:8px">
+            <button type="button" class="arrow" aria-label="Scroll left" onClick="{{railPrev}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></button>
+            <button type="button" class="arrow" aria-label="Scroll right" onClick="{{railNext}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
+          </div>
+        </div>
+      </div>
+
+      <div class="rail" style="display:flex;gap:20px;overflow-x:auto;padding:8px 0 14px">
+        <sc-for list="{{fresh}}" as="c" hint-placeholder-count="6">
+          <article class="card" style="flex:0 0 184px">
+            <button type="button" class="card-fav {{c.favCls}}" aria-label="{{c.favAria}}" onClick="{{c.toggleFav}}" style="background:{{c.favBg}};color:{{c.favFg}};border-color:{{c.favLine}}">{{c.favGlyph}}</button>
+            <button type="button" class="card-hit" onClick="{{c.open}}">
+              <div class="poster" style="aspect-ratio:2 / 3;border-radius:16px;background:{{c.art}}">
+                <div class="poster-ring" aria-hidden="true"></div>
+                <svg class="poster-motif" viewBox="0 0 100 100" aria-hidden="true"><use href="#m-{{c.m}}" x="20" y="20" width="60" height="60"></use></svg>
+                <img class="poster-img" src="{{c.img}}" alt="{{c.title}}" loading="lazy" referrerpolicy="no-referrer" onError="{{hideImg}}">
+                <div class="poster-fx" aria-hidden="true"></div>
+                <span class="play" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="#fff"><path d="M7 4.5v15l13-7.5z"></path></svg></span>
+                <span style="position:absolute;left:9px;top:9px;z-index:3;background:{{accent}};color:#08090F;font-family:'Space Grotesk',sans-serif;font-size:11px;font-weight:700;letter-spacing:.05em;padding:3px 8px;border-radius:7px">{{c.badge}}</span>
+                <span style="position:absolute;left:10px;bottom:10px;z-index:3;font-family:'Space Grotesk',sans-serif;font-size:11px;font-weight:700;letter-spacing:.06em;color:rgba(255,255,255,.88)">SIMULCAST</span>
+              </div>
+              <div class="ttl">{{c.title}}</div>
+              <div style="color:#A8AEC4;font-size:13px;margin-top:-6px">{{c.meta}}</div>
+            </button>
+          </article>
+        </sc-for>
+      </div>
+    </section>
+
+    <!-- MORE FROM FALL 2026 -->
+    <section class="reveal" aria-labelledby="h-more" style="display:flex;flex-direction:column;gap:20px">
+      <div class="sec-head">
+        <div class="sec-title-wrap">
+          <span class="jp-tag">秋シーズン特集 · FALL 2026 PICKS</span>
+          <h2 id="h-more" class="sec-title"><span class="sec-accent-bar" style="background:#FFD166"></span>More from the Fall 2026 lineup</h2>
+        </div>
+        <div style="display:flex;gap:8px">
+          <button type="button" class="arrow" aria-label="Scroll left" onClick="{{railPrev}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></button>
+          <button type="button" class="arrow" aria-label="Scroll right" onClick="{{railNext}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
+        </div>
+      </div>
+
+      <div class="rail" style="display:flex;gap:20px;overflow-x:auto;padding:8px 0 14px">
+        <sc-for list="{{more}}" as="c" hint-placeholder-count="6">
+          <article class="card" style="flex:0 0 184px">
+            <button type="button" class="card-fav {{c.favCls}}" aria-label="{{c.favAria}}" onClick="{{c.toggleFav}}" style="background:{{c.favBg}};color:{{c.favFg}};border-color:{{c.favLine}}">{{c.favGlyph}}</button>
+            <button type="button" class="card-hit" onClick="{{c.open}}">
+              <div class="poster" style="aspect-ratio:2 / 3;border-radius:16px;background:{{c.art}}">
+                <div class="poster-ring" aria-hidden="true"></div>
+                <svg class="poster-motif" viewBox="0 0 100 100" aria-hidden="true"><use href="#m-{{c.m}}" x="20" y="20" width="60" height="60"></use></svg>
+                <img class="poster-img" src="{{c.img}}" alt="{{c.title}}" loading="lazy" referrerpolicy="no-referrer" onError="{{hideImg}}">
+                <div class="poster-fx" aria-hidden="true"></div>
+                <span class="play" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="#fff"><path d="M7 4.5v15l13-7.5z"></path></svg></span>
+                <span style="position:absolute;left:9px;top:9px;z-index:3;background:rgba(8,9,15,.86);border:1px solid rgba(255,255,255,.18);color:#FFD166;font-family:'Space Grotesk',sans-serif;font-size:11px;font-weight:700;padding:3px 8px;border-radius:7px">{{c.date}}</span>
+              </div>
+              <div class="ttl">{{c.title}}</div>
+              <div style="color:#A8AEC4;font-size:13px;margin-top:-6px">{{c.meta}}</div>
+            </button>
+          </article>
+        </sc-for>
+      </div>
+    </section>
+
+    <!-- SCHEDULE -->
+    <section id="schedule" class="reveal" aria-labelledby="h-sched" style="display:flex;flex-direction:column;gap:22px;scroll-margin-top:84px">
+      <div class="sec-head">
+        <div class="sec-title-wrap">
+          <span class="jp-tag">放送スケジュール · WEEKLY BROADCAST</span>
+          <h2 id="h-sched" class="sec-title"><span class="sec-accent-bar" style="background:{{accent}}"></span>Release schedule</h2>
+        </div>
+        <span style="color:#A8AEC4;font-size:14px">Tap a day to view weekly premieres &amp; add shows to your list.</span>
+      </div>
+
+      <div role="tablist" aria-label="Day of week" style="display:flex;flex-wrap:wrap;gap:8px">
+        <sc-for list="{{days}}" as="d" hint-placeholder-count="7">
+          <button type="button" class="chip" role="tab" aria-selected="{{d.sel}}" onClick="{{d.pick}}" style="display:inline-flex;align-items:center;justify-content:center;gap:8px;min-width:86px;min-height:44px;padding:0 16px;border-radius:999px;font-weight:700;font-size:14px;border:1px solid {{d.line}};background:{{d.bg}};color:{{d.fg}};box-shadow:{{d.glow}}">
+            <span class="{{d.dotAnim}}" aria-hidden="true" style="display:{{d.dot}};width:7px;height:7px;border-radius:999px;background:{{d.dotColor}}"></span>
+            <span>{{d.name}}</span>
+            <span style="font-size:11px;font-weight:700;opacity:.78;padding:1px 6px;border-radius:999px;background:{{d.pillBg}}">{{d.count}}</span>
+          </button>
+        </sc-for>
+      </div>
+
+      <div class="sched-box">
+        <sc-for list="{{slots}}" as="e" hint-placeholder-count="4">
+          <div class="row {{sAnim}}" style="animation-delay:{{e.delay}}">
+            <button type="button" class="row-hit" onClick="{{e.open}}">
+              <span style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:16px;width:74px;color:{{accent}};font-variant-numeric:tabular-nums">{{e.time}}</span>
+              <span style="position:relative;overflow:hidden;width:46px;height:60px;border-radius:10px;flex:none;background:{{e.art}};border:1px solid rgba(255,255,255,.16)">
+                <svg viewBox="0 0 100 100" aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%;color:rgba(255,255,255,.92)"><use href="#m-{{e.m}}" x="14" y="14" width="72" height="72"></use></svg>
+                <img src="{{e.img}}" alt="" loading="lazy" referrerpolicy="no-referrer" onError="{{hideImg}}" style="position:relative;z-index:1;width:100%;height:100%;object-fit:cover;object-position:center 20%;display:block">
+              </span>
+              <span style="flex:1 1 220px;min-width:0;display:flex;flex-direction:column;gap:2px">
+                <span style="font-weight:700;font-size:15.5px;color:#F4F5FA">{{e.title}}</span>
+                <span style="color:#A8AEC4;font-size:13px">{{e.ep}}</span>
+              </span>
+              <span style="border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.04);border-radius:999px;padding:4px 12px;font-size:12px;font-weight:600;color:#E5E8F5">{{e.genre}}</span>
+              <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg>
+            </button>
+            <button type="button" class="chip" aria-label="{{e.favAria}}" onClick="{{e.toggleFav}}" style="min-height:36px;padding:0 14px;border-radius:999px;font-size:12.5px;font-weight:600;border:1px solid {{e.favLine}};background:{{e.favBg}};color:{{e.favFg}}">{{e.favText}}</button>
+          </div>
+        </sc-for>
+      </div>
+    </section>
+
+    <!-- GENRES & CATALOG -->
+    <section id="genres" class="reveal" aria-labelledby="h-gen" style="display:flex;flex-direction:column;gap:22px;scroll-margin-top:84px">
+      <div class="sec-head">
+        <div class="sec-title-wrap">
+          <span class="jp-tag">ジャンル別カタログ · ANIME ARCHIVE</span>
+          <h2 id="h-gen" class="sec-title"><span class="sec-accent-bar" style="background:#00E5FF"></span>Browse by genre</h2>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px">
+          <span aria-live="polite" style="color:#A8AEC4;font-size:14px;font-weight:500">{{catalogNote}}</span>
+          <button type="button" class="chip" onClick="{{cycleSort}}" style="min-height:36px;padding:0 14px;border-radius:999px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);color:#F4F5FA;font-size:13px;font-weight:600">Sort: {{sortLabel}}</button>
+        </div>
+      </div>
+
+      <div role="group" aria-label="Genre filter" style="display:flex;flex-wrap:wrap;gap:8px">
+        <sc-for list="{{genres}}" as="g" hint-placeholder-count="9">
+          <button type="button" class="chip" aria-pressed="{{g.sel}}" onClick="{{g.pick}}" style="min-height:42px;padding:0 17px;border-radius:999px;font-weight:600;font-size:14px;border:1px solid {{g.line}};background:{{g.bg}};color:{{g.fg}};box-shadow:{{g.glow}}">{{g.name}}</button>
+        </sc-for>
+      </div>
+
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(174px,1fr));gap:28px 20px">
+        <sc-for list="{{catalog}}" as="c" hint-placeholder-count="8">
+          <article class="card {{gAnim}}" style="animation-delay:{{c.delay}}">
+            <button type="button" class="card-fav {{c.favCls}}" aria-label="{{c.favAria}}" onClick="{{c.toggleFav}}" style="background:{{c.favBg}};color:{{c.favFg}};border-color:{{c.favLine}}">{{c.favGlyph}}</button>
+            <button type="button" class="card-hit" onClick="{{c.open}}">
+              <div class="poster" style="aspect-ratio:2 / 3;border-radius:16px;background:{{c.art}}">
+                <div class="poster-ring" aria-hidden="true"></div>
+                <svg class="poster-motif" viewBox="0 0 100 100" aria-hidden="true"><use href="#m-{{c.m}}" x="20" y="20" width="60" height="60"></use></svg>
+                <img class="poster-img" src="{{c.img}}" alt="{{c.title}}" loading="lazy" referrerpolicy="no-referrer" onError="{{hideImg}}">
+                <div class="poster-fx" aria-hidden="true"></div>
+                <span class="play" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="#fff"><path d="M7 4.5v15l13-7.5z"></path></svg></span>
+                <span style="position:absolute;left:9px;top:9px;z-index:3;background:rgba(8,9,15,.86);border:1px solid rgba(255,255,255,.16);color:#E5E8F5;font-size:11px;font-weight:600;padding:3px 8px;border-radius:7px">{{c.genre}}</span>
+              </div>
+              <div class="ttl">{{c.title}}</div>
+              <div style="color:#A8AEC4;font-size:13px;margin-top:-6px">{{c.meta}}</div>
+            </button>
+          </article>
+        </sc-for>
+      </div>
+
+      <sc-if value="{{noMatches}}" hint-placeholder-val="{{ false }}">
+        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;padding:24px;border-radius:18px;border:1px dashed rgba(255,255,255,.18);background:rgba(255,255,255,.03);color:#A8AEC4">
+          <span>No matching anime found in this filter. Reset filters to explore all Fall 2026 titles.</span>
+          <button type="button" class="btn btn-ghost" onClick="{{clearAll}}" style="min-height:42px;padding:0 20px;border-radius:999px;border:1px solid rgba(255,255,255,.24);background:transparent;color:#F4F5FA;font-weight:600">Reset filters</button>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{canToggle}}" hint-placeholder-val="{{ true }}">
+        <div style="display:flex;justify-content:center">
+          <button type="button" class="btn btn-ghost" onClick="{{toggleMore}}" style="min-height:46px;padding:0 28px;border-radius:999px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.04);color:#F4F5FA;font-weight:600;font-size:14px">{{moreLabel}}</button>
+        </div>
+      </sc-if>
+    </section>
+
+    <!-- ANIPASS PLANS -->
+    <section id="plans" class="reveal" aria-labelledby="h-plans" style="margin-bottom:8px;scroll-margin-top:84px">
+      <div style="position:relative;overflow:hidden;border-radius:28px;padding:44px 36px;display:flex;flex-direction:column;gap:32px;background:radial-gradient(circle at 88% 18%, rgba(0,229,255,.22) 0, transparent 42%), radial-gradient(circle at 12% 88%, rgba(255,77,141,.22) 0, transparent 44%), linear-gradient(135deg,#181B2C,#0F111B);border:1px solid rgba(255,255,255,.12);box-shadow:0 24px 60px -24px rgba(0,0,0,.85)">
+        <div style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:20px">
+          <div style="max-width:580px;display:flex;flex-direction:column;gap:10px">
+            <span class="jp-tag" style="color:#00E5FF">アニメパス · ANIPASS MEMBERSHIP</span>
+            <h2 id="h-plans" style="margin:0;font-family:'Outfit',sans-serif;font-weight:800;font-size:clamp(28px,3.4vw,40px);line-height:1.08;letter-spacing:-.02em;text-wrap:balance">Every simulcast, one hour after Japan. Zero ads.</h2>
+            <p style="margin:0;color:#C8CDE0;line-height:1.6">Stream in crisp 1080p, download episodes offline, and sync your watchlist across up to 4 screens. Start with a 14-day free trial.</p>
+          </div>
+          <div role="group" aria-label="Billing cycle" style="display:inline-flex;padding:4px;border-radius:999px;background:rgba(8,9,15,.72);border:1px solid rgba(255,255,255,.14);gap:4px">
+            <button type="button" class="chip" onClick="{{setMonthly}}" style="min-height:38px;padding:0 16px;border-radius:999px;border:0;font-size:13px;font-weight:700;background:{{monthlyBg}};color:{{monthlyFg}}">Monthly</button>
+            <button type="button" class="chip" onClick="{{setAnnual}}" style="min-height:38px;padding:0 16px;border-radius:999px;border:0;font-size:13px;font-weight:700;background:{{annualBg}};color:{{annualFg}}">Annual (Save 20%)</button>
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px">
+          <div style="border-radius:20px;padding:24px;background:rgba(10,12,20,.72);border:1px solid rgba(255,255,255,.1);display:flex;flex-direction:column;justify-content:space-between;gap:20px">
+            <div style="display:flex;flex-direction:column;gap:10px">
+              <div style="display:flex;align-items:center;justify-content:space-between">
+                <span style="font-weight:700;font-size:18px">Fan Pass</span>
+                <span style="font-size:12px;color:#A8AEC4;font-weight:600">1 Screen</span>
+              </div>
+              <div style="font-family:'Space Grotesk',sans-serif;font-size:34px;font-weight:700">{{fanPrice}}<span style="font-size:14px;font-weight:500;color:#A8AEC4">/mo</span></div>
+              <div style="color:#C8CDE0;font-size:14px;line-height:1.55">Ad-free simulcasts 1 hour after Japan broadcast, full Fall 2026 library, and synced watchlist.</div>
+            </div>
+            <button type="button" class="btn btn-ghost" onClick="{{pickFan}}" style="height:46px;border-radius:12px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.04);color:#F4F5FA;font-weight:700;font-size:14px">Start Fan trial</button>
+          </div>
+
+          <div style="border-radius:20px;padding:24px;background:rgba(16,18,32,.9);border:1.5px solid {{accent}};box-shadow:0 18px 40px -20px {{accent}};display:flex;flex-direction:column;justify-content:space-between;gap:20px">
+            <div style="display:flex;flex-direction:column;gap:10px">
+              <div style="display:flex;align-items:center;justify-content:space-between">
+                <span style="font-weight:700;font-size:18px">Ultra Simulcast</span>
+                <span style="background:{{accent}};color:#08090F;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:3px 9px;border-radius:999px">Popular</span>
+              </div>
+              <div style="font-family:'Space Grotesk',sans-serif;font-size:34px;font-weight:700">{{ultraPrice}}<span style="font-size:14px;font-weight:500;color:#A8AEC4">/mo</span></div>
+              <div style="color:#D8DCEB;font-size:14px;line-height:1.55">4 simultaneous streams, offline episode downloads, lossless OP/ED audio mode, and early OVA previews.</div>
+            </div>
+            <button type="button" class="btn btn-primary" onClick="{{pickUltra}}" style="height:46px;border-radius:12px;border:0;background:{{accent}};color:#08090F;font-weight:700;font-size:14px;display:inline-flex;align-items:center;justify-content:center;gap:8px">Start 14-day free trial <svg class="arr" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#08090F" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- FOOTER -->
+  <footer style="border-top:1px solid rgba(255,255,255,.08);margin-top:80px;background:#06070B">
+    <div style="max-width:1280px;margin:0 auto;padding:48px 32px;display:flex;flex-wrap:wrap;gap:40px 64px;justify-content:space-between">
+      <div style="max-width:360px;display:flex;flex-direction:column;gap:12px">
+        <div style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:22px;display:flex;align-items:center;gap:8px">
+          <span>AniCG</span>
+          <span class="jp-tag" style="color:{{accent}}">秋アニメ 2026</span>
+        </div>
+        <div style="color:#A8AEC4;font-size:14px;line-height:1.6">An energetic anime streaming experience for the Fall 2026 season. Series names and premiere dates follow the Fall 2026 lineup with original vector key visuals.</div>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:40px 64px">
+        <div style="display:flex;flex-direction:column;gap:10px;font-size:14px">
+          <span style="font-weight:700">Watch</span>
+          <a class="navlink" href="#simulcast">Simulcast</a>
+          <a class="navlink" href="#genres">Catalog</a>
+          <a class="navlink" href="#schedule">Schedule</a>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:10px;font-size:14px">
+          <span style="font-weight:700">Account</span>
+          <a class="navlink" href="#plans">AniPass</a>
+          <a class="navlink" href="#genres" onClick="{{filterMyList}}">My List</a>
+          <a class="navlink" href="#top">Spotlight</a>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:10px;font-size:14px">
+          <span style="font-weight:700">Help</span>
+          <a class="navlink" href="#plans">FAQ</a>
+          <a class="navlink" href="#top">Privacy</a>
+          <a class="navlink" href="#top">Terms</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- INTERACTIVE ANIME DETAIL & PLAYER MODAL -->
+  <sc-if value="{{modalOpen}}" hint-placeholder-val="{{ false }}">
+    <div class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-ttl" onClick="{{closeModal}}">
+      <div class="modal-card" onClick="{{stopBubble}}">
+        <div style="position:relative;overflow:hidden;padding:30px 28px 24px;background:{{modal.bg}};border-bottom:1px solid rgba(255,255,255,.1)">
+          <img src="{{modal.banner}}" alt="" referrerpolicy="no-referrer" onError="{{hideImg}}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 25%;opacity:.26;pointer-events:none">
+          <div class="hero-speedlines" aria-hidden="true"></div>
+          <button type="button" onClick="{{closeModal}}" aria-label="Close modal" style="position:absolute;top:16px;right:16px;z-index:5;width:38px;height:38px;border-radius:999px;border:1px solid rgba(255,255,255,.22);background:rgba(8,9,15,.78);color:#fff;font-size:20px;line-height:1;display:grid;place-items:center;cursor:pointer">×</button>
+
+          <div style="position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:22px">
+            <div style="position:relative;overflow:hidden;width:112px;height:158px;border-radius:14px;flex:none;background:{{modal.art}};border:1px solid rgba(255,255,255,.24);box-shadow:0 16px 32px -12px rgba(0,0,0,.8)">
+              <svg viewBox="0 0 100 100" aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%;color:rgba(255,255,255,.92)"><use href="#m-{{modal.m}}" x="18" y="18" width="64" height="64"></use></svg>
+              <img src="{{modal.img}}" alt="{{modal.title}}" referrerpolicy="no-referrer" onError="{{hideImg}}" style="position:relative;z-index:1;width:100%;height:100%;object-fit:cover;object-position:center 20%;display:block">
+            </div>
+            <div style="flex:1 1 280px;display:flex;flex-direction:column;gap:10px">
+              <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+                <span style="background:{{accent}};color:#08090F;font-size:11px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;padding:3px 9px;border-radius:6px">{{modal.genre}}</span>
+                <span style="background:rgba(8,9,15,.72);border:1px solid rgba(255,255,255,.18);font-size:12px;font-weight:600;padding:3px 9px;border-radius:6px;color:#FFD166">{{modal.when}}</span>
+                <span style="font-size:12px;color:#C8CDE0;font-weight:600">Premiered {{modal.date}}</span>
+              </div>
+              <h3 id="modal-ttl" style="margin:0;font-family:'Outfit',sans-serif;font-weight:800;font-size:clamp(22px,3vw,30px);line-height:1.12">{{modal.title}}</h3>
+              <p style="margin:0;color:#D8DCEB;font-size:14.5px;line-height:1.55">{{modal.syn}}</p>
+            </div>
+          </div>
+        </div>
+
+        <div style="padding:24px 28px 28px;display:flex;flex-direction:column;gap:20px">
+          <!-- Simulated Energetic Player Bar -->
+          <div style="border-radius:16px;padding:16px 18px;background:#0A0C13;border:1px solid rgba(255,255,255,.1);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px">
+            <div style="display:flex;align-items:center;gap:14px">
+              <button type="button" class="btn btn-primary" onClick="{{togglePlay}}" style="display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 18px;border-radius:11px;border:0;background:{{accent}};color:#08090F;font-weight:700;font-size:14px">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="#08090F" aria-hidden="true"><path d="{{modal.playIcon}}"></path></svg>
+                {{modal.playLabel}}
+              </button>
+              <div style="display:flex;flex-direction:column;gap:2px">
+                <span style="font-weight:700;font-size:14px">{{modal.epTitle}}</span>
+                <span style="font-size:12px;color:#A8AEC4">{{modal.streamNote}}</span>
+              </div>
+            </div>
+
+            <div style="display:flex;align-items:center;gap:12px">
+              <sc-if value="{{modal.playing}}" hint-placeholder-val="{{ false }}">
+                <div aria-hidden="true" style="display:flex;align-items:flex-end;gap:3px;height:20px;color:{{accent}}">
+                  <span class="eq-bar eq-1"></span>
+                  <span class="eq-bar eq-2"></span>
+                  <span class="eq-bar eq-3"></span>
+                  <span class="eq-bar eq-2"></span>
+                </div>
+              </sc-if>
+              <button type="button" class="btn btn-ghost" onClick="{{modal.toggleFav}}" style="height:40px;padding:0 16px;border-radius:11px;border:1px solid {{modal.favLine}};background:rgba(255,255,255,.04);color:#F4F5FA;font-weight:600;font-size:13.5px">{{modal.favLabel}}</button>
+            </div>
+          </div>
+
+          <!-- Episode selector -->
+          <div style="display:flex;flex-direction:column;gap:10px">
+            <span class="jp-tag">エピソード選択 · SELECT EPISODE</span>
+            <div style="display:flex;flex-wrap:wrap;gap:8px">
+              <sc-for list="{{modalEps}}" as="ep" hint-placeholder-count="8">
+                <button type="button" class="chip" onClick="{{ep.pick}}" style="min-width:66px;height:38px;padding:0 12px;border-radius:10px;font-weight:700;font-size:13px;border:1px solid {{ep.line}};background:{{ep.bg}};color:{{ep.fg}}">{{ep.label}}</button>
+              </sc-for>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+  <!-- FLOATING TOAST -->
+  <sc-if value="{{toastVisible}}" hint-placeholder-val="{{ false }}">
+    <div class="toast" role="status" aria-live="polite" style="border-color:{{accent}}">
+      <span style="width:9px;height:9px;border-radius:999px;background:{{accent}};box-shadow:0 0 12px {{accent}}"></span>
+      <span>{{toastText}}</span>
+    </div>
+  </sc-if>
+
+</div>
+</x-dc>
+
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#FF4D8D","options":["#FF4D8D","#8F7CFF","#00E5FF","#FFB84D"]},"$preview":{"width":1440,"height":3700}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = {
+      hero: 0,
+      day: 3,
+      genre: 'All',
+      q: '',
+      limit: 12,
+      sort: 'featured',
+      swaps: 0,
+      gs: 0,
+      ds: 0,
+      billing: 'annual',
+      myList: ['The Apothecary Diaries Season 3', 'Black Clover Season 2'],
+      modalTitle: null,
+      modalEp: 1,
+      playing: false,
+      toast: ''
+    };
+    this.last = Date.now();
+    this.paused = false;
+    this.pausedAt = 0;
+    this.timer = null;
+    this.toastTimer = null;
+    this.onKey = (e) => {
+      if (e.key === 'Escape') {
+        if (this.state.modalTitle) {
+          this.setState({ modalTitle: null, playing: false });
+        } else if (this.state.q) {
+          this.setState((s) => ({ q: '', gs: s.gs + 1 }));
+        }
+      }
+    };
+  }
+
+  componentDidMount() {
+    window.addEventListener('keydown', this.onKey);
+    try {
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { return; }
+    } catch (err) { /* keep autoplay on */ }
+    this.timer = setInterval(() => {
+      if (this.paused || this.state.modalTitle) { return; }
+      if (Date.now() - this.last >= 7000) { this.go((this.state.hero + 1) % 4); }
+    }, 400);
+  }
+
+  componentWillUnmount() {
+    window.removeEventListener('keydown', this.onKey);
+    if (this.timer) { clearInterval(this.timer); }
+    if (this.toastTimer) { clearTimeout(this.toastTimer); }
+  }
+
+  go(i) {
+    this.last = Date.now();
+    this.setState((s) => ({ hero: i, swaps: s.swaps + 1 }));
+  }
+
+  notify(msg) {
+    if (this.toastTimer) { clearTimeout(this.toastTimer); }
+    this.setState({ toast: msg });
+    this.toastTimer = setTimeout(() => {
+      this.setState({ toast: '' });
+    }, 2600);
+  }
+
+  toggleList(title) {
+    const exists = this.state.myList.includes(title);
+    const next = exists
+      ? this.state.myList.filter((t) => t !== title)
+      : [...this.state.myList, title];
+    this.setState((s) => ({ myList: next, gs: s.gs + 1 }));
+    this.notify(exists ? `Removed "${title}" from My List` : `Added "${title}" to My List`);
+  }
+
+  openModal(title, ep = 1) {
+    this.setState({ modalTitle: title, modalEp: ep, playing: false });
+  }
+
+  renderVals() {
+    const accent = this.props.accent ?? '#FF4D8D';
+    const ink = '#08090F';
+    const D = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+    const TODAY = 3;
+
+    const hue = (s) => {
+      let n = 7;
+      for (let i = 0; i < s.length; i++) { n = (n * 31 + s.charCodeAt(i)) % 360; }
+      return n;
+    };
+
+    const stars = 'radial-gradient(1.5px 1.5px at 18% 12%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 62% 8%, #fff 50%, transparent 51%), radial-gradient(1.5px 1.5px at 84% 20%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 36% 22%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 91% 46%, #fff 50%, transparent 51%)';
+    const poster = (h) => {
+      const x = 28 + (h % 5) * 11;
+      return `${stars}, radial-gradient(circle at ${x}% 28%, hsl(${h} 95% 76%) 0 9%, hsl(${h} 90% 60% / .32) 10% 24%, transparent 25%), linear-gradient(162deg, transparent 70%, hsl(${(h + 65) % 360} 45% 12%) 70.5%), linear-gradient(195deg, transparent 79%, hsl(${(h + 90) % 360} 50% 8%) 79.5%), linear-gradient(155deg, hsl(${h} 66% 40%), hsl(${(h + 48) % 360} 56% 18%) 66%, hsl(${(h + 85) % 360} 52% 9%))`;
+    };
+    const wide = (h) => {
+      return `${stars}, radial-gradient(circle at 75% 32%, hsl(${h} 96% 74%) 0 9%, hsl(${h} 92% 60% / .36) 10% 25%, transparent 26%), linear-gradient(170deg, transparent 75%, hsl(${(h + 65) % 360} 45% 12%) 75.5%), linear-gradient(190deg, transparent 84%, hsl(${(h + 85) % 360} 48% 8%) 84.5%), linear-gradient(135deg, hsl(${h} 64% 38%), hsl(${(h + 50) % 360} 56% 17%) 64%, hsl(${(h + 85) % 360} 50% 9%))`;
+    };
+
+    const raw = [
+      ['A Wild Last Boss Appeared! Season 2', 'Fantasy', 5, 'Sep 26'],
+      ['Overgeared', 'Fantasy', 6, 'Sep 27'],
+      ["As a Reincarnated Aristocrat, I'll Use My Appraisal Skill to Rise in the World Season 3", 'Fantasy', 6, 'Sep 27'],
+      ['The Prince of Tennis II U-17 World Cup: Final Member Selection Match', 'Sports', 2, 'Sep 30'],
+      ['FX Fighter Kurumi-chan', 'Slice of Life', 3, 'Oct 1'],
+      ['The Apothecary Diaries Season 3', 'Mystery', 4, 'Oct 2'],
+      ['Black Clover Season 2', 'Action', 5, 'Oct 3'],
+      ['A Tale of the Secret Saint', 'Fantasy', 5, 'Oct 3'],
+      ['Magical Explorer', 'Fantasy', 5, 'Oct 3'],
+      ['Romelia War Chronicle', 'Fantasy', 5, 'Oct 3'],
+      ['VERTEX FORCE', 'Action', 5, 'Oct 3'],
+      ["#I'm Looking For a Zombie", 'Action', 5, 'Oct 3'],
+      ['Reborn as a Space Mercenary: I Woke Up Piloting the Strongest Starship!', 'Sci-Fi', 6, 'Oct 4'],
+      ['Aoashi Season 2', 'Sports', 6, 'Oct 4'],
+      ['HOTEL INHUMANS Season 2', 'Action', 6, 'Oct 4'],
+      ['Uncle’s Obsession with Cute Things', 'Romance', 6, 'Oct 4'],
+      ["Even Though I'm a Super Timid Noble Girl, I Accepted the Bet From My Cunning Fiancé", 'Romance', 6, 'Oct 4'],
+      ['Hello, I am a Witch and my Crush Wants me to Make a Love Potion!', 'Romance', 0, 'Oct 5'],
+      ["So What's Wrong with Getting Reborn as a Goblin?", 'Fantasy', 0, 'Oct 5'],
+      ['The Laid-Off Cheat-Granting Mage Enjoys a Second Lease on Life', 'Fantasy', 1, 'Oct 6'],
+      ['Magic Knight Rayearth', 'Fantasy', 2, 'Oct 7'],
+      ['Sasaki and Peeps Season 2', 'Fantasy', 2, 'Oct 7'],
+      ["The World's Strongest Witch", 'Fantasy', 2, 'Oct 7'],
+      ['The Detective Is Already Dead Season 2', 'Mystery', 2, 'Oct 7'],
+      ["A Returner's Magic Should Be Special Season 2", 'Fantasy', 2, 'Oct 7'],
+      ['The Iceblade Sorcerer Shall Rule the World II', 'Fantasy', 3, 'Oct 8'],
+      ['Firefly Wedding', 'Romance', 4, 'Oct 9'],
+      ['Paw & Palaces', 'Fantasy', 5, 'Oct 10'],
+      ['The Vermilion Mask', 'Fantasy', 5, 'Oct 10'],
+      ['Ace of the Diamond act II -Second Season- Cour 2', 'Sports', 6, 'Oct 11'],
+      ['Chitose Is in the Ramune Bottle 2nd Cour', 'Slice of Life', 1, 'Oct 13'],
+      ['DARK MACHINE THE ANIMATION', 'Sci-Fi', 1, 'Oct 13'],
+      ['Dreamland', 'Fantasy', 4, 'Oct 16']
+    ];
+    const MOTIFS = ['crown', 'dagger', 'eye', 'racket', 'chart', 'teapot', 'clover', 'star', 'compass', 'castle', 'bolt', 'skull', 'starship', 'football', 'key', 'heart', 'rose', 'flask', 'dagger', 'wand', 'sword', 'scroll', 'hat', 'magnifier', 'hourglass', 'snow', 'firefly', 'paw', 'mask', 'baseball', 'bottle', 'cog', 'moon'];
+    const IMAGES = {
+      'A Wild Last Boss Appeared! Season 2': {
+        img: 'https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx204389-jCoFCeTthDMy.jpg',
+        banner: 'https://s4.anilist.co/file/anilistcdn/media/anime/banner/204389-PFtzs8KcRzCz.jpg'
+      },
+      'Overgeared': {
+        img: 'https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx212888-NhyvqPt5aIuJ.jpg',
+        banner: 'https://s4.anilist.co/file/anilistcdn/media/anime/banner/212888-ZsnNegBCKXQq.jpg'
+      },
+      "As a Reincarnated Aristocrat, I'll Use My Appraisal Skill to Rise in the World Season 3": {
+        img: 'https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx185756-xPCl0RyQ7fXD.jpg'
+      },
+      'The Prince of Tennis II U-17 World Cup: Final Member Selection Match': {
+        img: 'https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx199068-2afNaytl50Ko.png'
+      },
+      'FX Fighter Kurumi-chan': {
+        img: 'https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx206401-8cAebkI0i8BA.png',
+        banner: 'https://s4.anilist.co/file/anilistcdn/media/anime/banner/206401-sKPZQks8FxNL.jpg'
+      },
+      'The Apothecary Diaries Season 3': {
+        img: 'https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx195516-MJpUZlOberqH.jpg',
+        banner: 'https://s4.anilist.co/file/anilistcdn/media/anime/banner/195516-B5M0cPaQbQXI.jpg'
+      },
+      'Black Clover Season 2': {
+        img: 'https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx195604-tSZcfKbVqSEG.jpg',
+        banner: 'https://s4.anilist.co/file/anilistcdn/media/anime/banner/195604-lQpCzTziSA17.jpg'
+      },
+      'A Tale of the Secret Saint': {
+        img: 'https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx187402-ReKkLwFmMV3q.jpg',
+        banner: 'https://s4.anilist.co/file/anilistcdn/media/anime/banner/187402-bRt4OO90jcmt.jpg'
+      },
+      'Magical Explorer': {
+        img: 'https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx169581-UlAviVH36Hxi.png',
+        banner: 'https://s4.anilist.co/file/anilistcdn/media/anime/banner/169581-cdooqY7Jqy3x.jpg'
+      },
+      'Romelia War Chronicle': {
+        img: 'https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx180894-o3pz4DWFm3je.png',
+        banner: 'https://s4.anilist.co/file/anilistcdn/media/anime/banner/180894-msSUHJ5Qejvf.jpg'
+      },
+      'VERTEX FORCE': {
+        img: 'https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx209562-kQQbTKDuql9p.jpg',
+        banner: 'https://s4.anilist.co/file/anilistcdn/media/anime/banner/209562-dvyIvOOVgDNp.jpg'
+      },
+      "#I'm Looking For a Zombie": {
+        img: 'https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx199007-8R1HsnflnHJE.jpg'
+      },
+      'Reborn as a Space Mercenary: I Woke Up Piloting the Strongest Starship!': {
+        img: 'https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx186541-caYpLsLmbCh7.jpg'
+      },
+      'Aoashi Season 2': {
+        img: 'https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx191788-XC6F24LdX6a4.jpg',
+        banner: 'https://s4.anilist.co/file/anilistcdn/media/anime/banner/191788-tyhsHpXeF26X.jpg'
+      },
+      'HOTEL INHUMANS Season 2': {
+        img: 'https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx199426-0nBgTV9BrcJn.jpg'
+      },
+      'Uncle’s Obsession with Cute Things': {
+        img: 'https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx202079-nwBpDUms0Bab.png',
+        banner: 'https://s4.anilist.co/file/anilistcdn/media/anime/banner/202079-oeULOdC1R1AR.jpg'
+      },
+      "Even Though I'm a Super Timid Noble Girl, I Accepted the Bet From My Cunning Fiancé": {
+        img: 'https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx200455-P3XStRQMJ7Di.png',
+        banner: 'https://s4.anilist.co/file/anilistcdn/media/anime/banner/200455-rlIXyuk0jHE3.jpg'
+      },
+      'Hello, I am a Witch and my Crush Wants me to Make a Love Potion!': {
+        img: 'https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx207191-VgkIzfH92WoZ.jpg',
+        banner: 'https://s4.anilist.co/file/anilistcdn/media/anime/banner/207191-xYgpkCDnXc5m.jpg'
+      },
+      "So What's Wrong with Getting Reborn as a Goblin?": {
+        img: 'https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx209219-3yhKlRx0LX3p.jpg'
+      },
+      'The Laid-Off Cheat-Granting Mage Enjoys a Second Lease on Life': {
+        img: 'https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/b207329-6VPeZIDfF4Sr.png',
+        banner: 'https://s4.anilist.co/file/anilistcdn/media/anime/banner/207329-9IqRSKIsM3TC.jpg'
+      },
+      'Magic Knight Rayearth': {
+        img: 'https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx178868-mfp0HIHNJNAm.jpg',
+        banner: 'https://s4.anilist.co/file/anilistcdn/media/anime/banner/178868-l7VyM7j7LRtH.jpg'
+      },
+      'Sasaki and Peeps Season 2': {
+        img: 'https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx176314-lpvca6vjmkeO.jpg',
+        banner: 'https://s4.anilist.co/file/anilistcdn/media/anime/banner/176314-nj2hmqbGQ9HJ.jpg'
+      },
+      "The World's Strongest Witch": {
+        img: 'https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx211778-0MXK5HqVFBYH.jpg',
+        banner: 'https://s4.anilist.co/file/anilistcdn/media/anime/banner/211778-ZbXEhqfFkj62.jpg'
+      },
+      'The Detective Is Already Dead Season 2': {
+        img: 'https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx152677-gtJbgjE94lCN.png'
+      },
+      "A Returner's Magic Should Be Special Season 2": {
+        img: 'https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx172192-W7P5xEUaxF3y.jpg',
+        banner: 'https://s4.anilist.co/file/anilistcdn/media/anime/banner/172192-jibcmb7wdbzk.jpg'
+      },
+      'The Iceblade Sorcerer Shall Rule the World II': {
+        img: 'https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx212503-sXBpRZr96c4e.jpg'
+      },
+      'Firefly Wedding': {
+        img: 'https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx205909-DM0fAzNQulod.jpg',
+        banner: 'https://s4.anilist.co/file/anilistcdn/media/anime/banner/205909-hGeuFYrdhf9S.jpg'
+      },
+      'Paw & Palaces': {
+        img: 'https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx166443-0DPdxpZYHRWk.jpg'
+      },
+      'The Vermilion Mask': {
+        img: 'https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx195571-fvj7u5GI7BRT.jpg',
+        banner: 'https://s4.anilist.co/file/anilistcdn/media/anime/banner/195571-UkdB06UpyL8k.jpg'
+      },
+      'Ace of the Diamond act II -Second Season- Cour 2': {
+        img: 'https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx213658-D3BPJaqawLxS.png'
+      },
+      'Chitose Is in the Ramune Bottle 2nd Cour': {
+        img: 'https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx198727-BL0JTpg0G8tq.jpg'
+      },
+      'DARK MACHINE THE ANIMATION': {
+        img: 'https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx179876-Wg62CAzp5WQ1.jpg'
+      },
+      'Dreamland': {
+        img: 'https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/b114466-Em9HW2bfLpBm.png',
+        banner: 'https://s4.anilist.co/file/anilistcdn/media/anime/banner/114466-b7gWJOZxyPyB.jpg'
+      }
+    };
+    const pool = raw.map(([title, genre, day, date], i) => {
+      const media = IMAGES[title] || {};
+      return {
+        title,
+        genre,
+        day,
+        date,
+        h: hue(title),
+        m: MOTIFS[i],
+        img: media.img || '',
+        banner: media.banner || media.img || ''
+      };
+    });
+    const get = (t) => pool.find((p) => p.title === t) || pool[0];
+    const weekly = (p) => `${p.genre} · ${D[p.day]}s`;
+    const isSaved = (t) => this.state.myList.includes(t);
+    const hideImg = (e) => { e.currentTarget.style.display = 'none'; };
+
+    const favDecor = (t) => {
+      const saved = isSaved(t);
+      return {
+        favCls: saved ? 'card-fav-on' : '',
+        favGlyph: saved ? '✓' : '+',
+        favText: saved ? '✓ In List' : '+ My List',
+        favBg: saved ? accent : 'rgba(8,9,15,.76)',
+        favFg: saved ? ink : '#F4F5FA',
+        favLine: saved ? accent : 'rgba(255,255,255,.22)',
+        favAria: saved ? `Remove ${t} from My List` : `Add ${t} to My List`,
+        toggleFav: () => this.toggleList(t)
+      };
+    };
+
+    // Hero
+    const heroData = [
+      { t: 'The Apothecary Diaries Season 3', jp: '薬屋のひとりごと', syn: 'A sharp-eyed apothecary working inside the imperial palace keeps untangling the court’s poisonings and quiet scandals. The third season returns to the inner court, where every cup of tea is a possible clue.' },
+      { t: 'Black Clover Season 2', jp: 'ブラッククローバー', syn: 'Asta was born without magic in a world where almost everyone has it, and he is determined to become the Wizard King anyway. The Magic Knights charge back onto the battlefield in high-voltage action.' },
+      { t: 'Magic Knight Rayearth', jp: '魔法騎士レイアース', syn: 'Three schoolgirls are pulled into the enchanted realm of Cephiro and summoned to awaken as its legendary Magic Knights. The beloved fantasy returns reimagined for Fall 2026.' },
+      { t: 'Aoashi Season 2', jp: 'アオアシ', syn: 'A gifted but raw young footballer climbs through a youth club’s ranks, learning to read the pitch in three dimensions. The second season raises the tempo and stakes.' }
+    ];
+    const hi = this.state.hero;
+    const sw = this.state.swaps % 2;
+    const hp = get(heroData[hi].t);
+    const heroSaved = isSaved(hp.title);
+    const hero = {
+      title: hp.title,
+      m: hp.m,
+      img: hp.img,
+      banner: hp.banner,
+      jp: heroData[hi].jp,
+      tag: 'Fall 2026 Spotlight',
+      genre: hp.genre,
+      when: `New episodes ${D[hp.day]}s`,
+      synopsis: heroData[hi].syn,
+      meta: `Premiered ${hp.date}`,
+      anim: sw ? 'swap-a' : 'swap-b',
+      bg: `linear-gradient(90deg, rgba(8,9,15,.95) 0%, rgba(8,9,15,.68) 54%, rgba(8,9,15,.16) 100%), linear-gradient(to top, #08090F 0%, rgba(8,9,15,0) 30%), ${wide(hp.h)}`,
+      watch: () => this.openModal(hp.title, 1),
+      toggleList: () => this.toggleList(hp.title),
+      listLabel: heroSaved ? 'In My List' : 'My list',
+      listLine: heroSaved ? accent : 'rgba(255,255,255,.26)',
+      listIcon: heroSaved ? 'M5 13l4 4L19 7' : 'M12 5v14M5 12h14'
+    };
+
+    const spots = heroData.map((d, i) => {
+      const p = get(d.t);
+      const sel = i === hi;
+      return {
+        title: p.title,
+        tag: `${p.genre} · ${D[p.day]}`,
+        subColor: sel ? accent : '#A8AEC4',
+        art: poster(p.h),
+        img: p.img,
+        m: p.m,
+        sel,
+        border: sel ? accent : 'rgba(255,255,255,.12)',
+        bar: sel ? (sw ? 'bar-a' : 'bar-b') : 'bar-off',
+        pick: () => this.go(i)
+      };
+    });
+
+    // Continue watching
+    const resume = [
+      ['The Apothecary Diaries Season 3', 8, 62, '9 min'],
+      ['The Detective Is Already Dead Season 2', 7, 18, '19 min'],
+      ['Aoashi Season 2', 6, 85, '3 min'],
+      ['Black Clover Season 2', 8, 40, '14 min']
+    ].map(([t, n, pct, left]) => {
+      const p = get(t);
+      return {
+        title: t,
+        ep: `EP ${n}`,
+        pct,
+        left,
+        genre: p.genre,
+        art: wide(p.h),
+        img: p.banner,
+        m: p.m,
+        open: () => this.openModal(t, n)
+      };
+    });
+
+    // Airing this week
+    const fresh = [
+      'The Apothecary Diaries Season 3',
+      'Black Clover Season 2',
+      'Magic Knight Rayearth',
+      'The Detective Is Already Dead Season 2',
+      'Aoashi Season 2',
+      'Sasaki and Peeps Season 2',
+      'HOTEL INHUMANS Season 2'
+    ].map((t) => {
+      const p = get(t);
+      return {
+        title: t,
+        badge: D[p.day].toUpperCase(),
+        meta: weekly(p),
+        art: poster(p.h),
+        img: p.img,
+        m: p.m,
+        open: () => this.openModal(t, 1),
+        ...favDecor(t)
+      };
+    });
+
+    // More from lineup
+    const more = [
+      'VERTEX FORCE',
+      'Reborn as a Space Mercenary: I Woke Up Piloting the Strongest Starship!',
+      'DARK MACHINE THE ANIMATION',
+      'Ace of the Diamond act II -Second Season- Cour 2',
+      'Chitose Is in the Ramune Bottle 2nd Cour',
+      'Firefly Wedding',
+      'The Vermilion Mask'
+    ].map((t) => {
+      const p = get(t);
+      return {
+        title: t,
+        date: p.date,
+        meta: weekly(p),
+        art: poster(p.h),
+        img: p.img,
+        m: p.m,
+        open: () => this.openModal(t, 1),
+        ...favDecor(t)
+      };
+    });
+
+    // Schedule
+    const di = this.state.day;
+    const days = D.map((n, i) => {
+      const sel = i === di;
+      const count = pool.filter((p) => p.day === i).length;
+      return {
+        name: n,
+        count,
+        sel,
+        bg: sel ? accent : 'rgba(255,255,255,.04)',
+        fg: sel ? ink : '#E5E8F5',
+        line: sel ? accent : 'rgba(255,255,255,.14)',
+        pillBg: sel ? 'rgba(8,9,15,.22)' : 'rgba(255,255,255,.08)',
+        glow: sel ? `0 8px 24px -10px ${accent}` : 'none',
+        dot: i === TODAY ? 'inline-block' : 'none',
+        dotAnim: i === TODAY ? 'pulse-dot' : '',
+        dotColor: sel ? ink : accent,
+        pick: () => this.setState((s) => ({ day: i, ds: s.ds + 1 }))
+      };
+    });
+    const slots = pool.filter((p) => p.day === di).map((p, idx) => ({
+      time: p.date,
+      title: p.title,
+      ep: `Premiered ${p.date} · weekly on ${D[p.day]}`,
+      genre: p.genre,
+      art: poster(p.h),
+      img: p.img,
+      m: p.m,
+      delay: `${idx * 45}ms`,
+      open: () => this.openModal(p.title, 1),
+      ...favDecor(p.title)
+    }));
+
+    // Genres, search, sort & catalog
+    const gnames = ['All', 'My List', 'Action', 'Fantasy', 'Romance', 'Sci-Fi', 'Mystery', 'Sports', 'Slice of Life'];
+    const gsel = this.state.genre;
+    const q = this.state.q;
+    const ql = q.trim().toLowerCase();
+    const expanded = this.state.limit >= 999;
+
+    const genres = gnames.map((g) => {
+      const sel = g === gsel;
+      return {
+        name: g === 'My List' ? `My List (${this.state.myList.length})` : g,
+        sel,
+        bg: sel ? accent : 'rgba(255,255,255,.04)',
+        fg: sel ? ink : '#E5E8F5',
+        line: sel ? accent : 'rgba(255,255,255,.14)',
+        glow: sel ? `0 8px 22px -10px ${accent}` : 'none',
+        pick: () => this.setState((s) => ({ genre: g, limit: 12, gs: s.gs + 1 }))
+      };
+    });
+
+    let matches = pool.filter((p) => {
+      const genreOk = gsel === 'All'
+        ? true
+        : gsel === 'My List'
+          ? isSaved(p.title)
+          : p.genre === gsel;
+      const qOk = !ql || p.title.toLowerCase().includes(ql) || p.genre.toLowerCase().includes(ql);
+      return genreOk && qOk;
+    });
+
+    if (this.state.sort === 'az') {
+      matches = [...matches].sort((a, b) => a.title.localeCompare(b.title));
+    } else if (this.state.sort === 'day') {
+      matches = [...matches].sort((a, b) => a.day - b.day);
+    }
+
+    const sortLabels = { featured: 'Featured', az: 'A–Z', day: 'Air Day' };
+    const shownN = expanded ? matches.length : Math.min(12, matches.length);
+    const catalog = matches.slice(0, shownN).map((p, i) => ({
+      title: p.title,
+      genre: p.genre,
+      art: poster(p.h),
+      img: p.img,
+      meta: weekly(p),
+      m: p.m,
+      delay: `${Math.min(i, 11) * 38}ms`,
+      open: () => this.openModal(p.title, 1),
+      ...favDecor(p.title)
+    }));
+
+    const catalogNote = ql
+      ? `${matches.length} result${matches.length === 1 ? '' : 's'} for “${q.trim()}”`
+      : `Showing ${shownN} of ${matches.length} series`;
+
+    const rail = (dx) => (e) => {
+      try {
+        const sec = e.currentTarget.closest('section');
+        const r = sec && sec.querySelector('.rail');
+        if (r) { r.scrollBy({ left: dx, behavior: 'smooth' }); }
+      } catch (err) { /* ignore */ }
+    };
+
+    // Modal state
+    const mt = this.state.modalTitle;
+    const mp = mt ? get(mt) : pool[0];
+    const hd = heroData.find((d) => d.t === mp.title);
+    const modalSaved = isSaved(mp.title);
+    const epTitles = [
+      'Premiere Spark',
+      'Shadows in Motion',
+      'Crossed Paths',
+      'Turning Tide',
+      'Crimson Oath',
+      'Silent Clue',
+      'Full Resonance',
+      'Climax Rising'
+    ];
+    const modal = {
+      title: mp.title,
+      genre: mp.genre,
+      date: mp.date,
+      when: `Airs ${D[mp.day]}s`,
+      m: mp.m,
+      img: mp.img,
+      banner: mp.banner,
+      art: poster(mp.h),
+      bg: `linear-gradient(135deg, rgba(8,9,15,.9), rgba(8,9,15,.65)), ${wide(mp.h)}`,
+      syn: hd ? hd.syn : `Follow the Fall 2026 ${mp.genre.toLowerCase()} broadcast of ${mp.title}. Weekly simulcast episodes stream ad-free every ${D[mp.day]}.`,
+      playing: this.state.playing,
+      playLabel: this.state.playing ? 'Pause preview' : `Play EP ${this.state.modalEp}`,
+      playIcon: this.state.playing ? 'M6 5h4v14H6zM14 5h4v14h-4z' : 'M7 4.5v15l13-7.5z',
+      epTitle: `Episode ${this.state.modalEp} · ${epTitles[(this.state.modalEp - 1) % epTitles.length]}`,
+      streamNote: this.state.playing ? '1080p Simulcast · Audio Spectrum Active' : 'Subtitled & Dubbed · Ready to stream',
+      favLabel: modalSaved ? '✓ In My List' : '+ Add to My List',
+      favLine: modalSaved ? accent : 'rgba(255,255,255,.24)',
+      toggleFav: () => this.toggleList(mp.title)
+    };
+    const modalEps = epTitles.map((_, idx) => {
+      const n = idx + 1;
+      const active = n === this.state.modalEp;
+      return {
+        label: `EP ${n}`,
+        bg: active ? accent : 'rgba(255,255,255,.05)',
+        fg: active ? ink : '#E5E8F5',
+        line: active ? accent : 'rgba(255,255,255,.14)',
+        pick: () => this.setState({ modalEp: n, playing: true })
+      };
+    });
+
+    const isAnnual = this.state.billing === 'annual';
+    const myListFilterOn = gsel === 'My List';
+
+    return {
+      accent,
+      hideImg,
+      hero,
+      spots,
+      resume,
+      fresh,
+      more,
+      days,
+      slots,
+      genres,
+      catalog,
+      catalogNote,
+      q,
+      hasQuery: q.length > 0,
+      clearSearch: () => this.setState((s) => ({ q: '', gs: s.gs + 1 })),
+      listCount: this.state.myList.length,
+      listBtnBg: myListFilterOn ? 'rgba(255,77,141,.18)' : 'rgba(255,255,255,.05)',
+      listBtnFg: '#F4F5FA',
+      listBtnLine: myListFilterOn ? accent : 'rgba(255,255,255,.18)',
+      listHeartFill: myListFilterOn ? accent : 'none',
+      filterMyList: () => {
+        this.setState((s) => ({
+          genre: s.genre === 'My List' ? 'All' : 'My List',
+          limit: 12,
+          gs: s.gs + 1
+        }));
+        try {
+          const el = document.getElementById('genres');
+          if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+        } catch (err) { /* ignore */ }
+      },
+      sortLabel: sortLabels[this.state.sort],
+      cycleSort: () => {
+        const order = ['featured', 'az', 'day'];
+        const next = order[(order.indexOf(this.state.sort) + 1) % order.length];
+        this.setState((s) => ({ sort: next, gs: s.gs + 1 }));
+      },
+      gAnim: this.state.gs % 2 ? 'pop-a' : 'pop-b',
+      sAnim: this.state.ds % 2 ? 'row-a' : 'row-b',
+      noMatches: matches.length === 0,
+      canToggle: matches.length > 12,
+      moreLabel: expanded ? 'Show fewer' : `Show all ${matches.length} series`,
+      toggleMore: () => this.setState((s) => ({ limit: s.limit >= 999 ? 12 : 999, gs: s.gs + 1 })),
+      clearAll: () => this.setState((s) => ({ q: '', genre: 'All', limit: 12, gs: s.gs + 1 })),
+      onSearch: (e) => {
+        const v = e.target.value;
+        const had = this.state.q;
+        this.setState((s) => ({ q: v, limit: 12, gs: s.gs + 1 }));
+        if (!had && v) {
+          try {
+            const el = document.getElementById('genres');
+            if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+          } catch (err) { /* ignore */ }
+        }
+      },
+      railPrev: rail(-420),
+      railNext: rail(420),
+      heroEnter: () => { this.paused = true; this.pausedAt = Date.now(); },
+      heroLeave: () => { if (this.paused) { this.last += Date.now() - this.pausedAt; this.paused = false; } },
+      monthlyBg: !isAnnual ? accent : 'transparent',
+      monthlyFg: !isAnnual ? ink : '#C8CDE0',
+      annualBg: isAnnual ? accent : 'transparent',
+      annualFg: isAnnual ? ink : '#C8CDE0',
+      fanPrice: isAnnual ? '$6.40' : '$7.99',
+      ultraPrice: isAnnual ? '$9.60' : '$11.99',
+      setMonthly: () => this.setState({ billing: 'monthly' }),
+      setAnnual: () => this.setState({ billing: 'annual' }),
+      pickFan: () => this.notify('Fan Pass 14-day free trial selected!'),
+      pickUltra: () => this.notify('Ultra Simulcast 14-day free trial activated!'),
+      modalOpen: !!mt,
+      modal,
+      modalEps,
+      closeModal: () => this.setState({ modalTitle: null, playing: false }),
+      stopBubble: (e) => { e.stopPropagation(); },
+      togglePlay: () => this.setState((s) => ({ playing: !s.playing })),
+      toastVisible: !!this.state.toast,
+      toastText: this.state.toast
+    };
+  }
+}
+</script>
+</body>
+</html>
